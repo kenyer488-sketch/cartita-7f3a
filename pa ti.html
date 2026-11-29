@@ -234,7 +234,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index
   <p class="bait__msg" id="baitMsg" hidden></p>
 </div>
 
-<button class="sound" id="sound" type="button" aria-pressed="false" aria-label="Activar sonido">♪</button>
+<button class="sound" id="sound" type="button" aria-pressed="false" aria-label="Activar sonido" title="Música on/off">♪</button>
 
 <script>
 /* CONFIG — cambia esto */
@@ -270,6 +270,17 @@ function blip(freq = 520, dur = .09){
 let musicTimer = null, musicStep = 0;
 const melody = [440,523.25,659.25,783.99,659.25,523.25,493.88,587.33,698.46,880,783.99,659.25,523.25,659.25,493.88,0];
 const bass = [110,0,0,0,87.31,0,0,0,130.81,0,0,0,98,0,0,0];
+let master = null;
+function ensureMaster(){
+  if (!master){ master = audio.createGain(); master.gain.value = 0; master.connect(audio.destination); }
+}
+function rampMusic(v, seg = 1){
+  if (!master) return;
+  const t = audio.currentTime;
+  master.gain.cancelScheduledValues(t);
+  master.gain.setValueAtTime(master.gain.value, t);
+  master.gain.linearRampToValueAtTime(v, t + seg);
+}
 function piano(freq, dur, vol, tipo){
   if (!freq) return;
   const t = audio.currentTime;
@@ -278,7 +289,7 @@ function piano(freq, dur, vol, tipo){
   g.gain.setValueAtTime(.0001, t);
   g.gain.exponentialRampToValueAtTime(vol, t + .015);
   g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-  o.connect(g); g.connect(audio.destination);
+  o.connect(g); g.connect(master);
   o.start(t); o.stop(t + dur + .03);
 }
 function musicTick(){
@@ -292,12 +303,15 @@ function startMusic(){
   try{
     audio = audio || new (window.AudioContext || window.webkitAudioContext)();
     audio.resume();
+    ensureMaster();
     musicStep = 0;
+    rampMusic(.7, 1.5);
     musicTick();
     musicTimer = setInterval(musicTick, 460);
   }catch(e){}
 }
 function stopMusic(){
+  rampMusic(0, .8);
   if (musicTimer) clearInterval(musicTimer);
   musicTimer = null;
 }
@@ -375,7 +389,7 @@ function type(){
   ++i;
   renderTyping(i);
   if (i < CARTA.length) typer = setTimeout(type, 20);
-  else { letter.classList.add("done"); letter.classList.remove("typing"); $("#ops").hidden = false; }
+  else { letter.classList.add("done"); letter.classList.remove("typing"); rampMusic(.7, 1.2); $("#ops").hidden = false; }
 }
 function finishTyping(){
   if (!typed || letter.classList.contains("done")) return;
@@ -383,6 +397,7 @@ function finishTyping(){
   letter.textContent = CARTA;
   letter.classList.add("done");
   letter.classList.remove("typing");
+  rampMusic(.7, 1.2);
   $("#ops").hidden = false;
 }
 letter.addEventListener("click", finishTyping);
@@ -390,7 +405,7 @@ function startTyping(){
   if (typed) return;
   typed = true;
   if (reduce) { letter.textContent = CARTA; letter.classList.add("done"); $("#ops").hidden = false; }
-  else { letter.classList.add("typing"); typer = setTimeout(type, 350); }
+  else { letter.classList.add("typing"); rampMusic(.4, .8); typer = setTimeout(type, 350); }
 }
 $("#openLetter").addEventListener("click", () => {
   if (opened) return;
@@ -417,7 +432,7 @@ function goFinal(line, gracias){
   f.classList.remove("show"); void f.offsetWidth; f.classList.add("show");
   f.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
   ritmo = 1; spawn(45); burst(innerWidth / 2, innerHeight * .35, 24);
-  blip(700);
+  blip(700); rampMusic(1, .25); setTimeout(() => rampMusic(.7, 1.2), 1200);
 }
 $("#ops").addEventListener("click", e => {
   const b = e.target.closest("[data-ans]");
@@ -520,7 +535,10 @@ $("#pxFinal").addEventListener("click", e => {
 $("#pxFinal img").addEventListener("animationend", e => {
   if (e.animationName === "give") $("#pxFinal").classList.remove("give");
 });
-$("#mas").addEventListener("click", e => { spawn(90); blip(620); burstAt(e.currentTarget); });
+$("#mas").addEventListener("click", e => {
+  spawn(90); burstAt(e.currentTarget);
+  blip(620); setTimeout(() => blip(780, .07), 90); setTimeout(() => blip(940, .06), 180);
+});
 </script>
 </body>
 </html>
