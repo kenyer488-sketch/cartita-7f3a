@@ -608,6 +608,7 @@ $("#ops").addEventListener("click", e => {
           bait.hidden = true;
           $("#resp").textContent = "Es bait. No hay problema, entiendo";
           try { localStorage.setItem("regaloRespuesta", "no"); } catch(e){}
+          goFinal("Es para ti.", "Es bait. No hay problema, entiendo");
         }, 3000);
       }, 400);
     }
@@ -635,16 +636,14 @@ $("#again").addEventListener("click", () => {
   letter.textContent = CARTA; letter.classList.add("done"); letter.classList.remove("typing");
   $("#ops").hidden = true;
   $("#intro").hidden = true;
-  $("#final").hidden = a !== "si";
-  $("#letterScene").hidden = a === "si";
+  $("#final").hidden = false;
+  $("#letterScene").hidden = true;
   $("#resp").textContent = a === "no" ? "Es bait. No hay problema, entiendo" : "";
-  document.body.classList.toggle("leyendo", a === "no");
-  if (a === "si") {
-    $("#finalLine").textContent = "Es para ti.";
-    $("#gracias").textContent = "Gracias :D";
-    $("#gracias").classList.remove("larga");
-    $("#final").classList.add("show");
-  }
+  document.body.classList.remove("leyendo");
+  $("#finalLine").textContent = "Es para ti.";
+  $("#gracias").textContent = a === "no" ? "Es bait. No hay problema, entiendo" : "Gracias :D";
+  $("#gracias").classList.toggle("larga", a === "no");
+  $("#final").classList.add("show");
 })();
 
 /* Rosas y pétalos cayendo */
