@@ -57,6 +57,18 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index
   filter:drop-shadow(0 0 8px rgba(229,36,47,.28));
 }
 .px img{position:absolute;left:0;top:12.8%;width:77.6%;height:auto;display:block;image-rendering:pixelated}
+.intro .px{animation:none;opacity:0}
+.px .shadow-base{opacity:0}
+.runner{
+  position:absolute;left:0;top:12.8%;width:77.6%;aspect-ratio:26/34;z-index:1;
+  background-image:var(--runSheet);background-repeat:no-repeat;background-size:800% 100%;
+  image-rendering:pixelated;pointer-events:none;
+}
+.runner.ghost{z-index:0}
+.runner.g1{transform:translateX(-10px);opacity:.28}
+.runner.g2{transform:translateX(-20px);opacity:.20}
+.runner.g3{transform:translateX(-30px);opacity:.13}
+.runner.g4{transform:translateX(-40px);opacity:.08}
 .env,.rose{position:absolute;left:46.3%;top:1.3%;width:52.5%;height:auto;margin:0;z-index:2;overflow:visible;filter:drop-shadow(0 0 8px rgba(229,36,47,.28))}
 @keyframes arrive{
   0%{transform:translate(-150%,2%);opacity:0}
@@ -69,20 +81,52 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index
   100%{transform:translate(0,0);opacity:1}
 }
 @keyframes bob{50%{transform:translateY(-6px)}}
-.intro.giving .px{animation:giveLetter .85s ease both}
-@keyframes giveLetter{
-  0%{transform:translateY(0) scale(1)}
-  35%{transform:translateY(-9px) scale(1.05)}
-  60%{transform:translateY(-9px) scale(1.05)}
-  100%{transform:translateY(0) scale(1)}
+@keyframes sprint{
+  0%{transform:translate(-190%,1%) rotate(-9deg)}
+  60%{transform:translate(-12%,-2%) rotate(-3deg)}
+  85%{transform:translate(2%,0) rotate(1deg)}
+  100%{transform:translate(0,0) rotate(0)}
 }
-.intro.giving .env{animation:envGive .85s ease}
-@keyframes envGive{45%{transform:translate(-12%,18%) scale(1.18)}}
+@keyframes bob2{0%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes run{
+  0%{background-position:0% 0}
+  12.5%{background-position:14.2857% 0}
+  25%{background-position:28.5714% 0}
+  37.5%{background-position:42.8571% 0}
+  50%{background-position:57.1429% 0}
+  62.5%{background-position:71.4286% 0}
+  75%{background-position:85.7143% 0}
+  87.5%{background-position:100% 0}
+  100%{background-position:0% 0}
+}
+.intro.running .px{animation:sprint 1s steps(16,end) both, bob2 .12s steps(2,end) 1s infinite;opacity:1}
+.intro.running .runner{animation:run .28s steps(1,end) infinite}
+.intro.done .px{animation:none;opacity:1}
+.intro.done .runner{animation:none;background-position:0% 0}
+.intro.done .runner.ghost{opacity:0;transition:opacity .25s}
+@keyframes reach{0%{transform:translateY(0)}40%{transform:translateY(-8px) rotate(-3deg)}100%{transform:translateY(0)}}
+.intro.giving .px{animation:reach .75s ease both}
+.intro .env{opacity:0;transform:translate(55%,35%) scale(.45) rotate(25deg)}
+@keyframes pullLetter{
+  0%{opacity:0;transform:translate(55%,35%) scale(.45) rotate(25deg)}
+  55%{opacity:1;transform:translate(-8%,2%) scale(1.08) rotate(-6deg)}
+  100%{opacity:1;transform:translate(0,0) scale(1) rotate(0)}
+}
+.intro.giving .env{animation:pullLetter .75s ease forwards}
+@keyframes paperOut{0%{opacity:0;transform:translate(30%,18px) rotate(-18deg)}100%{opacity:1;transform:translate(-50%,-30px) rotate(-8deg)}}
+.intro.giving .paper{animation:paperOut .75s ease forwards}
 #final.show .px.give img{animation:give .5s ease}
 @keyframes give{50%{transform:translateY(7px) scale(1.05)}}
 #final .rose{opacity:0}
+#final .envFinal{opacity:0;z-index:4;transform:translate(60%,70%) scale(.3) rotate(-20deg)}
 #final.show .px{animation:arrive .85s steps(8,end) both, bob 2.2s ease-in-out .85s infinite}
-#final.show .rose{animation:drawRose 1.25s cubic-bezier(.2,.8,.2,1) forwards,roseBeat 3s ease-in-out 1.25s infinite}
+@keyframes stowLetter{
+  0%{opacity:0;transform:translate(60%,70%) scale(.3) rotate(-20deg)}
+  35%{opacity:1;transform:translate(-12%,8%) scale(1.05) rotate(6deg)}
+  100%{opacity:0;transform:translate(-80%,60%) scale(.35) rotate(28deg)}
+}
+#final.show .envFinal{animation:stowLetter .8s ease .1s forwards}
+#final.show .rose{animation:drawRose 1.1s cubic-bezier(.2,.8,.2,1) .85s forwards,roseBeat 3s ease-in-out 1.95s infinite}
 @keyframes drawRose{
   0%{transform:translate(-85%,85%) scale(.25) rotate(-45deg);opacity:0}
   40%{transform:translate(-70%,55%) scale(.7) rotate(-20deg);opacity:1}
@@ -219,6 +263,15 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index
     <div class="wrap">
       <button class="px" id="pxFinal" type="button" aria-label="Dar otra rosa">
         <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAiCAYAAABBY8kOAAADkklEQVR42q1Xv2tUQRD+NmgVkPQ+VMiDEPMPbMC0VmqRXArhPYJWitoYi+PFNqeFZyMSG9HkoQZyxkIrQQsbFxFsPCLyhBMOBAsRRbgqY3E7m3n79i6HOLAkb3/MtzPzzeycwmAhAGgGFpYBhf8g1ASoIwYA0lqX5pp2jKr0gA+itcbbKMJbOdtqIY5jHDMGTQALdvCZ9zMzeNJuOyu11gQAxhg3N+aDAEC320W32y3dIL96BEmSYBnA9STBUzvPgGdnZpzlcRxXLJJAyhijjDEwxjhAJ+9eI796BLVaDb1eDx+SBEft0o12my1BHMfITxRBIN/Pqglg0xhsWkAAmH0ILDY+u+9er4dZrR3Y43YbURQhP1Hg7vOPJbe5GHFQFzzEa7Wau2kURSUroyhCFEWY1bp0IXXBBMmgZGxYwSC51WoBNkZFUbi9W60WFms1tOw6AvRXPhFCIsG3trb6B1X/aM1aLUCCQGOCCCODAABRNYWICFmWBfX4rIMciwPAWZqeJbeVwvT09MAYBatDR5CBSXD6+EFk99/sHVYKeZ4jTVMQEbtTjQTUBGjBYx2DXDlVTsQf8w9wVLpQKagBQJUSFAKRcudFPxmzy3PA9jn8fnbeza3sFWM1zCLqALhXr6MoigqIMQar5+ecVXdeFH0wK7873wAAh+YfjOQ64gSVAKJYwhiDX9vnKoosgPMjs6/RaAx9UkgOrbUb9XqdiMj99UoYsfB6lmUjPSVkS74D9EUAEQPV63WS39jn3ZIg7jtJEkqSxCngPX++9BUzCIu1iHzWIV+bcOjpRVOpi24tTQEAl5Y+4dUjYHyyH5fd3V2XU6J6qArIx5uL9OdL/4YWNGgRW8GWyNvz/+vr6+68LEFIL/7Eh8NnMD4JbL+cwPzJn8jXJhwbmYFFUUBrjfHJvbMbGxuYmpoq1cClpaVgUaA8z0uB5hvyhiRJXEyYhfnahLTcH1XJsoxCIl3HLhtAlqHCriOuuvzOSOn0Qbhi/HtPJ1xEnHVeDlSo7ufYSEkZcpfI6JAyxzjBzv2BWHHIsgHKCIBPhKGiLAgajUaph+CkE8WxlLQ8z7Hd2dnhPcObE//J8PuClZUVqWgvyfO89P09TbEceB3GQu9SlmWV5mN1ddX1CR2Z5LYUQbTIncCvkAMhf8oG46tH92XRmIibY84CPvX2DWtOyOaOO+SByOIqXT/0UVX7/RAbsWvaV/4CC6CHcj9zyeAAAAAASUVORK5CYII=" alt="Personaje en pixel art">
+        <svg class="env envFinal" viewBox="0 0 32 22" shape-rendering="crispEdges" aria-hidden="true">
+          <g>
+            <rect x="1" y="2" width="30" height="18" fill="#eadfd3" stroke="#3c0a10" stroke-width="1"/>
+            <path d="M1 2h30v3L16 14 1 5z" fill="#e5242f"/>
+            <circle cx="15.1" cy="13.3" r="1.15" fill="#a40d17"/>
+            <circle cx="16.9" cy="13.3" r="1.15" fill="#a40d17"/>
+            <path d="M14.1 13.7 16 16.1 17.9 13.7z" fill="#a40d17"/>
+          </g>
+        </svg>
         <svg class="rose" id="rose" viewBox="0 0 32 49" shape-rendering="crispEdges" aria-hidden="true"></svg>
       </button>
       <p class="finalLine" id="finalLine" aria-live="polite">Es para ti.</p>
@@ -429,6 +482,29 @@ function burstAt(el){
   document.documentElement.style.setProperty("--roseGhost", "url(" + rc.toDataURL("image/png") + ")");
 })();
 
+(function makeRunSheet(){
+  const img = $("#openLetter img");
+  const w = img.naturalWidth || 26, h = img.naturalHeight || 34;
+  const sheet = document.createElement("canvas"); sheet.width = w * 8; sheet.height = h;
+  const c = sheet.getContext("2d");
+  const offs = [0, 2, 3, 2, 0, -2, -3, -2], legTop = 20;
+  for (let i = 0; i < 8; i++){
+    const ox = i * w;
+    c.clearRect(ox, 0, w, h);
+    c.drawImage(img, ox, 0);
+    c.clearRect(ox, legTop, w, h - legTop);
+    c.drawImage(img, 0, legTop, w, h - legTop, ox + offs[i], legTop, w, h - legTop);
+  }
+  document.documentElement.style.setProperty("--runSheet", "url(" + sheet.toDataURL("image/png") + ")");
+  img.classList.add("shadow-base");
+  const px = $("#openLetter");
+  for (let g = 0; g < 5; g++){
+    const s = document.createElement("span");
+    s.className = "runner" + (g ? " ghost g" + g : "");
+    px.insertBefore(s, img.nextSibling);
+  }
+})();
+
 /* Abrir la carta */
 const CARTA = CONFIG.carta + (CONFIG.tuNombre ? "\n\n— " + CONFIG.tuNombre : "");
 const letter = $("#letter");
@@ -471,15 +547,17 @@ function startTyping(){
 $("#openLetter").addEventListener("click", () => {
   if (opened) return;
   opened = true;
-  $("#intro").classList.add("open", "giving");
+  const walkMs = reduce ? 0 : 1000, giveMs = reduce ? 0 : 750;
+  $("#intro").classList.add("running");
   leafRustle(); blip(760); setTimeout(() => blip(380, .14), 90); startMusic();
+  setTimeout(() => $("#intro").classList.add("done", "open", "giving"), walkMs);
   setTimeout(() => {
     $("#intro").hidden = true;
     $("#letterScene").hidden = false;
     document.body.classList.add("leyendo");
     $("#letterScene").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
     startMusic(); startTyping();
-  }, 850);
+  }, walkMs + giveMs);
 });
 
 function goFinal(line, gracias){
