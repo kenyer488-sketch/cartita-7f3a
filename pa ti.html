@@ -151,6 +151,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index
 @keyframes bloom{from{transform:scale(0) rotate(-25deg);opacity:0}}
 .confetti{position:fixed;z-index:45;width:10px;height:6px;border-radius:50% 0 50% 0;pointer-events:none;background:var(--c);animation:pop .9s ease-out forwards}
 @keyframes pop{to{transform:translate(var(--dx),var(--dy)) rotate(520deg);opacity:0}}
+.confetti--rose{background-image:var(--rose);background-size:contain;background-repeat:no-repeat;width:14px;height:21px;border-radius:0}
+.bait__num.out{animation:fadeOut .4s ease forwards}
+@keyframes fadeOut{to{opacity:0;transform:scale(.82)}}
+.letter{background-image:var(--roseGhost);background-repeat:no-repeat;background-position:right 18px bottom 14px;background-size:30px auto}
 @media (max-width:520px){.letter{padding:20px 16px}.scene{padding:64px 14px 52px}}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -285,6 +289,23 @@ function leafRustle(){
     src.start(t); src.stop(t + .25);
   }catch(e){}
 }
+function noSound(){
+  if (!soundOn) return;
+  try{
+    unlockAudio();
+    const t = audio.currentTime;
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(320, t);
+    o.frequency.exponentialRampToValueAtTime(180, t + .5);
+    g.gain.setValueAtTime(.0001, t);
+    g.gain.exponentialRampToValueAtTime(.045, t + .03);
+    g.gain.exponentialRampToValueAtTime(.0001, t + .55);
+    o.connect(g); g.connect(audio.destination);
+    o.start(t); o.stop(t + .56);
+  }catch(e){}
+  rampMusic(.25, .5); setTimeout(() => rampMusic(.7, 1.2), 1400);
+}
 
 /* Melodía original, inspirada en el tono melancólico de Erased */
 let musicTimer = null, musicStep = 0;
@@ -345,24 +366,28 @@ function unlockAudio(){
 addEventListener("pointerdown", unlockAudio, {once:true});
 addEventListener("keydown", unlockAudio, {once:true});
 unlockAudio();
-$("#sound").setAttribute("aria-pressed", String(soundOn));
-$("#sound").setAttribute("aria-label", soundOn ? "Desactivar música" : "Activar música");
+function renderSound(){
+  const b = $("#sound");
+  b.textContent = soundOn ? "♪" : "♪̸";
+  b.setAttribute("aria-pressed", String(soundOn));
+  b.setAttribute("aria-label", soundOn ? "Desactivar música" : "Activar música");
+}
+renderSound();
 $("#sound").addEventListener("click", () => {
   soundOn = !soundOn;
-  $("#sound").setAttribute("aria-pressed", String(soundOn));
+  renderSound();
   try { localStorage.setItem("regaloSonido", soundOn ? "1" : "0"); } catch(e){}
   blip(880);
   if (soundOn) unlockAudio(); else stopMusic();
-  $("#sound").setAttribute("aria-label", soundOn ? "Desactivar música" : "Activar música");
 });
 
 /* Confeti */
-function burst(x, y, n = 16){
+function burst(x, y, n = 16, rosas = false){
   if (reduce) return;
   const cols = ["#a40d17","#e5242f","#eadfd3","#3a0709"];
   for (let k = 0; k < n; k++){
     const b = document.createElement("i");
-    b.className = "confetti";
+    b.className = rosas ? "confetti confetti--rose" : "confetti";
     b.style.left = x + "px"; b.style.top = y + "px";
     b.style.setProperty("--c", cols[k % cols.length]);
     b.style.setProperty("--dx", (Math.random() * 260 - 130) + "px");
@@ -391,6 +416,17 @@ function burstAt(el){
     s += g + "</g>";
   });
   $("#rose").innerHTML = s;
+  const rc = document.createElement("canvas"); rc.width = 32; rc.height = 49;
+  const rx = rc.getContext("2d");
+  R.forEach((row, y) => row.split("").forEach((c, x) => {
+    if (P[c]) { rx.fillStyle = P[c]; rx.fillRect(x, y, 1, 1); }
+  }));
+  document.documentElement.style.setProperty("--rose", "url(" + rc.toDataURL("image/png") + ")");
+  rx.clearRect(0, 0, 32, 49); rx.globalAlpha = .18;
+  R.forEach((row, y) => row.split("").forEach((c, x) => {
+    if (P[c]) { rx.fillStyle = P[c]; rx.fillRect(x, y, 1, 1); }
+  }));
+  document.documentElement.style.setProperty("--roseGhost", "url(" + rc.toDataURL("image/png") + ")");
 })();
 
 /* Abrir la carta */
@@ -421,6 +457,11 @@ function finishTyping(){
   $("#ops").hidden = false;
 }
 letter.addEventListener("click", finishTyping);
+addEventListener("keydown", e => {
+  if ((e.key === " " || e.key === "Enter") && typed && !letter.classList.contains("done") && !(e.target.closest && e.target.closest("button"))) {
+    e.preventDefault(); finishTyping();
+  }
+});
 function startTyping(){
   if (typed) return;
   typed = true;
@@ -451,7 +492,7 @@ function goFinal(line, gracias){
   const f = $("#final");
   f.classList.remove("show"); void f.offsetWidth; f.classList.add("show");
   f.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
-  ritmo = 1; spawn(45); burst(innerWidth / 2, innerHeight * .35, 24);
+  ritmo = 1; spawn(45); burst(innerWidth / 2, innerHeight * .35, 24, true);
   blip(700); rampMusic(1, .25); setTimeout(() => rampMusic(.7, 1.2), 1200);
 }
 $("#ops").addEventListener("click", e => {
@@ -459,7 +500,8 @@ $("#ops").addEventListener("click", e => {
   if (!b) return;
   $("#ops").hidden = true;
   if (b.dataset.ans === "si") {
-    if (navigator.vibrate) navigator.vibrate([30, 45, 30]);
+    if (!reduce && navigator.vibrate) navigator.vibrate([30, 45, 30]);
+    try { localStorage.setItem("regaloRespuesta", "si"); } catch(e){}
     goFinal("Es para ti."); return;
   }
 
@@ -468,29 +510,33 @@ $("#ops").addEventListener("click", e => {
   $("#baitLabel").hidden = false; num.hidden = false; $("#baitBar").hidden = false;
   $("#baitMsg").hidden = true;
   let n = 3;
+  num.classList.remove("out");
   num.textContent = n; fill.style.width = "100%";
-  blip(260);
+  noSound();
   const timer = setInterval(() => {
     n--;
-    num.textContent = Math.max(n, 0);
+    num.textContent = Math.max(n, 1);
     fill.style.width = Math.max(n, 0) / 3 * 100 + "%";
-    blip(260 + (3 - n) * 70);
+    blip(200 + (3 - n) * 45);
     if (n <= 0) {
       clearInterval(timer);
+      num.classList.add("out");
       setTimeout(() => {
         $("#baitLabel").hidden = true; num.hidden = true; $("#baitBar").hidden = true;
         $("#baitMsg").hidden = false;
         $("#baitMsg").textContent = "Es bait. No hay problema, entiendo";
-        blip(520);
+        blip(330, .14);
         setTimeout(() => {
           bait.hidden = true;
           $("#resp").textContent = "Es bait. No hay problema, entiendo";
+          try { localStorage.setItem("regaloRespuesta", "no"); } catch(e){}
         }, 3000);
       }, 400);
     }
   }, 1000);
 });
 $("#again").addEventListener("click", () => {
+  try { localStorage.removeItem("regaloRespuesta"); } catch(e){}
   $("#final").classList.remove("show");
   $("#final").hidden = true;
   $("#letterScene").hidden = false;
@@ -502,6 +548,26 @@ $("#again").addEventListener("click", () => {
   $("#letterScene").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
   startMusic(); startTyping();
 });
+
+(function restoreAnswer(){
+  let a = null;
+  try { a = localStorage.getItem("regaloRespuesta"); } catch(e){}
+  if (a !== "si" && a !== "no") return;
+  opened = true; typed = true; i = CARTA.length;
+  letter.textContent = CARTA; letter.classList.add("done"); letter.classList.remove("typing");
+  $("#ops").hidden = true;
+  $("#intro").hidden = true;
+  $("#final").hidden = a !== "si";
+  $("#letterScene").hidden = a === "si";
+  $("#resp").textContent = a === "no" ? "Es bait. No hay problema, entiendo" : "";
+  document.body.classList.toggle("leyendo", a === "no");
+  if (a === "si") {
+    $("#finalLine").textContent = "Es para ti.";
+    $("#gracias").textContent = "Gracias :D";
+    $("#gracias").classList.remove("larga");
+    $("#final").classList.add("show");
+  }
+})();
 
 /* Rosas y pétalos cayendo */
 const cv = $("#cv"), ctx = cv.getContext("2d");
